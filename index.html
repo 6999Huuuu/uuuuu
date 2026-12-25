@@ -262,15 +262,15 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   display:grid;grid-template-columns:repeat(18,1fr);gap:0;
   background-color:#d9b477;border-radius:14px;padding:10px;
   aspect-ratio:1/1;width:min(92vw,480px);margin:0 auto;
-  background-image:
-    linear-gradient(rgba(84,52,18,.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(84,52,18,.22) 1px, transparent 1px);
-  background-size:calc(100%/18) calc(100%/18);
-  background-position:center;
+  border:1px solid rgba(84,52,18,.25);
   box-shadow:inset 0 0 0 1px rgba(120,80,30,.18), 0 10px 24px rgba(120,80,30,.18);
 }
-.g-cell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.g-cell .stone{width:80%;aspect-ratio:1/1;border-radius:50%}
+.g-cell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border-right:1px solid rgba(84,52,18,.18);
+  border-bottom:1px solid rgba(84,52,18,.18);}
+.g-cell:nth-child(18n){border-right:0}
+.g-cell:last-child{border-bottom:0}
+.g-cell .stone{width:78%;aspect-ratio:1/1;border-radius:50%}
 .g-cell .stone.b{background:radial-gradient(circle at 32% 28%,#4a4a4a,#000)}
 .g-cell .stone.w{background:radial-gradient(circle at 32% 28%,#fff,#d9d9d9);border:1px solid #ccc}
 .g-players{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px}
