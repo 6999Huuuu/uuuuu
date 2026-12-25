@@ -298,8 +298,13 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .g-msg{max-width:78%;padding:7px 11px;border-radius:12px;font-size:12.5px;line-height:1.4}
 .g-msg.me{align-self:flex-end;background:#f3e2c2;color:#7a4423}
 .g-msg.foe{align-self:flex-start;background:#f6ecd6;color:#5b4a30}
-.g-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-.g-chips .chip{font-size:12px;padding:6px 10px}
+.g-chips-box{margin-top:10px;border:1px solid #e7d6b2;border-radius:12px;background:rgba(255,252,244,.6);overflow:hidden}
+.g-chips-toggle{list-style:none;cursor:pointer;user-select:none;font-size:12.5px;font-weight:700;color:#7a4423;padding:9px 12px;text-align:center}
+.g-chips-toggle::-webkit-details-marker{display:none}
+.g-chips-toggle::before{content:'▸';display:inline-block;margin-right:6px;color:#a08a63;transition:.15s}
+.g-chips-box[open] .g-chips-toggle::before{content:'▾'}
+.g-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 10px 10px}
+.g-chips .chip{font-size:12px;padding:7px 8px;justify-content:center;white-space:normal;line-height:1.3}
 .g-status{text-align:center;font-weight:800;margin:12px 0;font-size:14px;color:#3a2f1e}
 .g-code{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;color:#8a4b2a}
 .g-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
@@ -1643,9 +1648,11 @@ function viewGomoku(){
   const whiteName = G.names.white || (G.role==='host'?'等待好友':'白方');
   const tagB = (G.role==='host'||G.role==='ai') ? '<div class="tag">你</div>' : '';
   const tagW = G.role==='guest' ? '<div class="tag">你</div>' : '';
-  const chipsHTML = G.mode==='ai' ? '' : ('<div class="g-chips">'+CHAT_PRESETS.map(function(p,i){
+  const chipsHTML = G.mode==='ai' ? '' : ('<details class="g-chips-box">' +
+    '<summary class="g-chips-toggle">💬 快捷发言</summary>' +
+    '<div class="g-chips">'+CHAT_PRESETS.map(function(p,i){
     return '<button class="chip" data-chat="'+i+'">'+esc(p)+'</button>';
-  }).join('')+'</div>');
+  }).join('')+'</div></details>');
   const inviteHTML = (G.mode==='online' && G.code)
     ? '<div class="g-invite"><button class="mini" id="gInvite">🔗 复制邀请链接</button>' +
       '<div class="g-invite-link">'+esc(gInviteLink())+'</div></div>' : '';
@@ -1690,7 +1697,7 @@ function bindGomoku(){
     gPlay(x,y);
   };
   document.querySelectorAll('[data-chat]').forEach(function(el){
-    el.onclick=function(){ gSendChat(CHAT_PRESETS[parseInt(el.dataset.chat,10)]); };
+    el.onclick=function(){ gSendChat(CHAT_PRESETS[parseInt(el.dataset.chat,10)]); const d=el.closest('.g-chips-box'); if(d) d.removeAttribute('open'); };
   });
   const bg=$('#gBgm'); if(bg) bg.onclick=gToggleBgm;
   const r=$('#gRematch'); if(r) r.onclick=gRematch;
