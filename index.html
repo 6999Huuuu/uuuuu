@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<script src="https://fastly.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<title>Daily Hub · 英语练习 + 五子棋</title>
+<script defer src="https://fastly.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<title>Silent · 英语练习 + 五子棋</title>
 <style>
 :root{
   --bg:#f6f7fb; --card:#ffffff; --ink:#1b1f2a; --ink2:#5b6478; --ink3:#98a1b3;
@@ -17,8 +17,9 @@
 html,body{margin:0;padding:0}
 body{
   background:
-    radial-gradient(1200px 600px at 10% -10%, #e8eeff 0%, rgba(232,238,255,0) 60%),
-    radial-gradient(900px 500px at 110% 0%, #e9fbf3 0%, rgba(233,251,243,0) 55%),
+    radial-gradient(1200px 600px at 10% -10%, #e7f3e8 0%, rgba(231,243,232,0) 60%),
+    radial-gradient(900px 500px at 110% 0%, #fdeedf 0%, rgba(253,238,223,0) 55%),
+    radial-gradient(700px 420px at 50% 120%, #eef2ff 0%, rgba(238,242,255,0) 60%),
     var(--bg);
   color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -240,46 +241,54 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 .home-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
 @media(min-width:560px){.home-grid{grid-template-columns:1fr 1fr}}
 .home-card{
-  text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;
-  padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:.18s;
+  position:relative;overflow:hidden;text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;transition:.18s;
 }
-.home-card:hover{border-color:#c3d0ff;transform:translateY(-2px)}
-.hc-em{font-size:30px}
+.home-card::after{content:"";position:absolute;right:-34px;top:-34px;width:116px;height:116px;border-radius:50%;opacity:.13;background:var(--c,#3d6bff)}
+.home-card:hover{border-color:var(--c,#c3d0ff);transform:translateY(-2px)}
+.hc-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:var(--c-soft,#eef2ff)}
+.home-card.c-english{--c:#12b76a;--c-soft:#e6f7ee}
+.home-card.c-games{--c:#f79009;--c-soft:#fdf0dd}
 .hc-title{font-weight:800;font-size:16px}
 .hc-desc{font-size:12.5px;color:var(--ink2);line-height:1.6}
-.home-card .go{margin-top:6px;color:var(--brand);font-weight:700;font-size:13px}
+.home-card .go{margin-top:4px;color:var(--c,#3d6bff);font-weight:700;font-size:13px}
 
-/* ===== 五子棋 ===== */
+/* ===== 五子棋（古风） ===== */
+.g-panel{
+  background:linear-gradient(165deg,#fbf4e6 0%,#f3e6cd 100%);
+  border-color:#e7d6b2;
+}
 .g-board{
-  display:grid;grid-template-columns:repeat(20,1fr);gap:0;
-  background-color:#e9c894;border-radius:14px;padding:10px;
-  aspect-ratio:1/1;width:min(94vw,520px);margin:0 auto;
+  display:grid;grid-template-columns:repeat(18,1fr);gap:0;
+  background-color:#d9b477;border-radius:14px;padding:10px;
+  aspect-ratio:1/1;width:min(92vw,480px);margin:0 auto;
   background-image:
-    linear-gradient(rgba(90,55,20,.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(90,55,20,.16) 1px, transparent 1px);
-  background-size:calc(100%/20) calc(100%/20);
+    linear-gradient(rgba(84,52,18,.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(84,52,18,.22) 1px, transparent 1px);
+  background-size:calc(100%/18) calc(100%/18);
   background-position:center;
+  box-shadow:inset 0 0 0 1px rgba(120,80,30,.18), 0 10px 24px rgba(120,80,30,.18);
 }
 .g-cell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .g-cell .stone{width:80%;aspect-ratio:1/1;border-radius:50%}
 .g-cell .stone.b{background:radial-gradient(circle at 32% 28%,#4a4a4a,#000)}
 .g-cell .stone.w{background:radial-gradient(circle at 32% 28%,#fff,#d9d9d9);border:1px solid #ccc}
 .g-players{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px}
-.g-player{flex:1;display:flex;align-items:center;gap:8px;background:#f7f9ff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.g-player{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,252,244,.75);border:1px solid #e7d6b2;border-radius:14px;padding:10px 12px;min-width:0}
 .g-player .pill{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-size:12px}
-.g-player.b .pill{background:#1b1f2a;color:#fff}
-.g-player.w .pill{background:#fff;color:#1b1f2a;border:1px solid #ccc}
+.g-player.b .pill{background:#2b2620;color:#f5ead2}
+.g-player.w .pill{background:#fff;color:#2b2620;border:1px solid #d8c9a8}
 .g-player .nm{font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.g-player .tag{font-size:10px;color:var(--brand);font-weight:700}
-.g-vs{font-weight:900;color:var(--ink3);font-size:13px;flex:0 0 auto}
+.g-player .tag{font-size:10px;color:#8a4b2a;font-weight:700}
+.g-vs{font-weight:900;color:#a08a63;font-size:13px;flex:0 0 auto}
 .g-chat{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:120px;overflow-y:auto}
 .g-msg{max-width:78%;padding:7px 11px;border-radius:12px;font-size:12.5px;line-height:1.4}
-.g-msg.me{align-self:flex-end;background:var(--brand-soft);color:var(--brand)}
-.g-msg.foe{align-self:flex-start;background:#f1f3f8;color:var(--ink2)}
+.g-msg.me{align-self:flex-end;background:#f3e2c2;color:#7a4423}
+.g-msg.foe{align-self:flex-start;background:#f6ecd6;color:#5b4a30}
 .g-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 .g-chips .chip{font-size:12px;padding:6px 10px}
-.g-status{text-align:center;font-weight:800;margin:12px 0;font-size:14px}
-.g-code{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;color:var(--brand)}
+.g-status{text-align:center;font-weight:800;margin:12px 0;font-size:14px;color:#3a2f1e}
+.g-code{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;color:#8a4b2a}
 .g-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
 .g-input{border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;width:140px;text-align:center;letter-spacing:2px}
 .g-note{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:10px;line-height:1.6}
@@ -290,13 +299,12 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand" id="brandHome"><span class="dot">🎯</span><span>Daily Hub</span></div>
+    <div class="brand" id="brandHome"><span class="dot">🎯</span><span>Silent</span></div>
     <nav class="tabs" id="topNav">
       <button data-section="home">首页</button>
       <button data-section="english">英语</button>
       <button data-section="games">五子棋</button>
     </nav>
-    <button class="icon-btn" id="btnSettings" title="设置">⚙️</button>
   </div>
 </header>
 
@@ -369,7 +377,7 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
 
 <script>
 /* =========================================================
-   English Daily · 单文件英语口语练习
+   Silent · 单文件多板块站（英语练习 + 五子棋）
    模块：存储 / 场景数据 / 评分 / 语音 / 视图渲染
    ========================================================= */
 
@@ -1098,13 +1106,13 @@ function render(){
 function viewHome(){
   return '' +
   '<div class="home-grid">' +
-    '<button class="home-card" data-go="english">' +
-      '<div class="hc-em">🗣️</div><div class="hc-title">英语日常练习</div>' +
+    '<button class="home-card c-english" data-go="english">' +
+      '<div class="hc-icon">🗣️</div><div class="hc-title">英语日常练习</div>' +
       '<div class="hc-desc">12 个场景对话 · AI 语伴 · 打卡与生词本，每天开口练一轮。</div>' +
       '<div class="go">进入练习 →</div>' +
     '</button>' +
-    '<button class="home-card" data-go="games">' +
-      '<div class="hc-em">⚫</div><div class="hc-title">五子棋 · 好友对战</div>' +
+    '<button class="home-card c-games" data-go="games">' +
+      '<div class="hc-icon">⚫</div><div class="hc-title">五子棋 · 好友对战</div>' +
       '<div class="hc-desc">建房生成房间码，发给朋友，在线轮流落子对战。</div>' +
       '<div class="go">进入对战 →</div>' +
     '</button>' +
@@ -1148,6 +1156,7 @@ function viewPractice(){
       '<div><div class="ttl">' + (mode === 'ai' ? 'Emma · AI 语伴' : esc(sc.title)) + '</div>' +
       '<div class="sub">' + (mode === 'ai' ? (cfg.key ? esc(cfg.model) + ' · 随时开聊' : '未配置 API Key') : esc(sc.level) + ' · 第 ' + Math.min(stepIdx + 1, sc.steps.length) + '/' + sc.steps.length + ' 轮') + '</div></div>' +
       '<div class="right">' +
+        '<button class="mini" id="btnSettings" title="设置 / API Key">⚙️</button>' +
         '<button class="mini" id="btnRestart">重来</button>' +
       '</div>' +
     '</div>' +
@@ -1166,7 +1175,7 @@ function viewPractice(){
       '</div>' +
     '</div>' +
   '</div>' +
-  '<div style="text-align:center;font-size:11px;color:#98a1b3;margin-top:14px">数据只保存在你自己的浏览器 · English Daily</div>';
+  '<div style="text-align:center;font-size:11px;color:#98a1b3;margin-top:14px">数据只保存在你自己的浏览器 · Silent</div>';
 }
 
 function chatHTML(){
@@ -1275,7 +1284,7 @@ function addSys(text){
 
 /* ---------- 五子棋 ---------- */
 const G = {
-  SIZE:20, board:[], turn:'black', winner:null, over:false,
+  SIZE:18, board:[], turn:'black', winner:null, over:false,
   role:'', myColor:'black', connected:false,
   peer:null, conn:null, code:'', msg:'',
   names:{black:'', white:''}, chat:[], bgmOn:true
@@ -1469,7 +1478,7 @@ function gLeave(){
 function viewGomoku(){
   const started = G.peer || G.role==='local';
   if(!started){
-    return '<div class="panel" style="max-width:430px;margin:0 auto">' +
+    return '<div class="panel g-panel" style="max-width:430px;margin:0 auto">' +
       '<div class="ph" style="text-align:center">建房后把房间码发给朋友，对方输入码加入即可在线对战；也可以两人同屏本地玩。</div>' +
       '<div class="g-actions"><button class="btn primary" id="gHost">⚫ 我建房（在线）</button></div>' +
       '<div class="g-actions" style="margin-top:12px">' +
@@ -1499,7 +1508,7 @@ function viewGomoku(){
     return '<button class="chip" data-chat="'+i+'">'+esc(p)+'</button>';
   }).join('')+'</div>';
   const bgmBtn = '<button class="mini" id="gBgm">'+(G.bgmOn?'🎵 音乐开':'🔇 音乐关')+'</button>';
-  return '<div class="panel" style="max-width:540px;margin:0 auto">' +
+  return '<div class="panel g-panel" style="max-width:520px;margin:0 auto">' +
     '<div class="g-players">' +
       '<div class="g-player b"><div class="pill">⚫</div><div><div class="nm">'+esc(blackName)+'</div>'+tagB+'</div></div>' +
       '<div class="g-vs">VS</div>' +
@@ -1560,6 +1569,7 @@ function bind(){
   if(section === 'games') bindGomoku();
 
   if(view === 'practice'){
+    const _setBtn=$('#btnSettings'); if(_setBtn) _setBtn.onclick=openCfg;
     document.querySelectorAll('[data-mode]').forEach(function(b){
       b.onclick = function(){
         if(mode === b.dataset.mode) return;
@@ -1678,7 +1688,7 @@ function openCfg(){
 }
 function closeCfg(){ $('#mask').classList.remove('on'); }
 
-$('#btnSettings').onclick = openCfg;
+const _setBtn=$('#btnSettings'); if(_setBtn) _setBtn.onclick = openCfg;
 $('#btnCloseCfg').onclick = closeCfg;
 $('#mask').onclick = function(e){ if(e.target === $('#mask')) closeCfg(); };
 $('#btnSaveCfg').onclick = function(){
