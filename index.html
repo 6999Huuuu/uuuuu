@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>English Daily · 每天说英语</title>
+<script src="https://fastly.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<title>Daily Hub · 英语练习 + 五子棋</title>
 <style>
 :root{
   --bg:#f6f7fb; --card:#ffffff; --ink:#1b1f2a; --ink2:#5b6478; --ink3:#98a1b3;
@@ -234,17 +235,48 @@ input,textarea{font-family:inherit;font-size:inherit;color:inherit}
   .hero{padding:13px 14px}
   .ring{width:62px;height:62px}
 }
+
+/* ===== 首页模块卡片 ===== */
+.home-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
+@media(min-width:560px){.home-grid{grid-template-columns:1fr 1fr}}
+.home-card{
+  text-align:left;background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:22px 20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;transition:.18s;
+}
+.home-card:hover{border-color:#c3d0ff;transform:translateY(-2px)}
+.hc-em{font-size:30px}
+.hc-title{font-weight:800;font-size:16px}
+.hc-desc{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.home-card .go{margin-top:6px;color:var(--brand);font-weight:700;font-size:13px}
+
+/* ===== 五子棋 ===== */
+.g-board{
+  display:grid;grid-template-columns:repeat(15,1fr);gap:0;
+  background:#e9c894;border-radius:14px;padding:8px;
+  aspect-ratio:1/1;width:min(92vw,430px);margin:0 auto;
+}
+.g-cell{position:relative;aspect-ratio:1/1;cursor:pointer}
+.g-cell::before{content:"";position:absolute;inset:0;border:1px solid rgba(90,55,20,.18)}
+.g-cell .stone{position:absolute;inset:13%;border-radius:50%}
+.g-cell .stone.b{background:radial-gradient(circle at 32% 28%,#4a4a4a,#000)}
+.g-cell .stone.w{background:radial-gradient(circle at 32% 28%,#fff,#d9d9d9);border:1px solid #ccc}
+.g-status{text-align:center;font-weight:800;margin:12px 0;font-size:14px}
+.g-code{font-size:26px;font-weight:900;letter-spacing:6px;text-align:center;color:var(--brand)}
+.g-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;align-items:center}
+.g-input{border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none;width:140px;text-align:center;letter-spacing:2px}
+.g-note{font-size:11.5px;color:var(--ink3);text-align:center;margin-top:10px;line-height:1.6}
+.g-tag{display:inline-block;font-size:11px;font-weight:800;color:var(--ink2);background:#eef1f8;border-radius:9px;padding:4px 10px}
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand"><span class="dot">🌤️</span><span>English Daily</span></div>
-    <nav class="tabs" id="tabs">
-      <button data-view="practice" class="on">对话</button>
-      <button data-view="stats">打卡</button>
-      <button data-view="words">生词本</button>
+    <div class="brand" id="brandHome"><span class="dot">🎯</span><span>Daily Hub</span></div>
+    <nav class="tabs" id="topNav">
+      <button data-section="home">首页</button>
+      <button data-section="english">英语</button>
+      <button data-section="games">五子棋</button>
     </nav>
     <button class="icon-btn" id="btnSettings" title="设置">⚙️</button>
   </div>
@@ -788,7 +820,8 @@ function checkGrammar(text){
 }
 
 /* ---------- 5. 状态 ---------- */
-let view = 'practice';
+let section = 'home';          // home | english | games
+let view = 'practice';          // 英语板块内子视图 practice | stats | words
 let mode = 'scene';           // scene | ai
 let sceneId = SCENES[0].id;
 let stepIdx = 0;
@@ -1024,14 +1057,40 @@ function toast(msg){
 /* ---------- 12. 渲染 ---------- */
 function render(){
   const app = $('#app');
-  document.querySelectorAll('#tabs button').forEach(function(b){
-    b.classList.toggle('on', b.dataset.view === view);
+  document.querySelectorAll('#topNav button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.section === section);
   });
-  if(view === 'practice') app.innerHTML = viewPractice();
-  else if(view === 'stats') app.innerHTML = viewStats();
-  else app.innerHTML = viewWords();
+  if(section === 'home'){
+    app.innerHTML = viewHome();
+  }else if(section === 'games'){
+    app.innerHTML = viewGomoku();
+  }else{
+    const tabs = '<nav class="tabs" id="tabs" style="margin-bottom:12px">' +
+      '<button data-view="practice" class="' + (view==='practice'?'on':'') + '">对话</button>' +
+      '<button data-view="stats" class="' + (view==='stats'?'on':'') + '">打卡</button>' +
+      '<button data-view="words" class="' + (view==='words'?'on':'') + '">生词本</button>' +
+    '</nav>';
+    const body = view==='stats' ? viewStats() : view==='words' ? viewWords() : viewPractice();
+    app.innerHTML = tabs + body;
+  }
   bind();
-  if(view === 'practice') scrollChat();
+  if(section==='english' && view==='practice') scrollChat();
+}
+
+function viewHome(){
+  return '' +
+  '<div class="home-grid">' +
+    '<button class="home-card" data-go="english">' +
+      '<div class="hc-em">🗣️</div><div class="hc-title">英语日常练习</div>' +
+      '<div class="hc-desc">12 个场景对话 · AI 语伴 · 打卡与生词本，每天开口练一轮。</div>' +
+      '<div class="go">进入练习 →</div>' +
+    '</button>' +
+    '<button class="home-card" data-go="games">' +
+      '<div class="hc-em">⚫</div><div class="hc-title">五子棋 · 好友对战</div>' +
+      '<div class="hc-desc">建房生成房间码，发给朋友，在线轮流落子对战。</div>' +
+      '<div class="go">进入对战 →</div>' +
+    '</button>' +
+  '</div>';
 }
 
 function viewPractice(){
@@ -1196,6 +1255,150 @@ function addSys(text){
   messages.push({role:'sys', text:text});
 }
 
+/* ---------- 五子棋 ---------- */
+const G = {
+  SIZE:15, board:[], turn:'black', winner:null, over:false,
+  role:'', myColor:'black', connected:false,
+  peer:null, conn:null, code:'', msg:''
+};
+function gResetBoard(){
+  G.board = Array.from({length:G.SIZE}, function(){ return Array(G.SIZE).fill(null); });
+  G.turn='black'; G.winner=null; G.over=false;
+}
+function gGenCode(){
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s='';
+  for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s;
+}
+function gCheckWin(x,y){
+  const c=G.board[y][x]; if(!c) return false;
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(let d=0; d<dirs.length; d++){
+    const dx=dirs[d][0], dy=dirs[d][1]; let n=1;
+    for(let s=1;s<5;s++){ const nx=x+dx*s, ny=y+dy*s; if(nx<0||ny<0||nx>=G.SIZE||ny>=G.SIZE) break; if(G.board[ny][nx]===c) n++; else break; }
+    for(let s=1;s<5;s++){ const nx=x-dx*s, ny=y-dy*s; if(nx<0||ny<0||nx>=G.SIZE||ny>=G.SIZE) break; if(G.board[ny][nx]===c) n++; else break; }
+    if(n>=5) return true;
+  }
+  return false;
+}
+function gApplyMove(x,y,c){
+  if(G.board[y][x]) return;
+  G.board[y][x]=c;
+  if(gCheckWin(x,y)){ G.winner=c; G.over=true; }
+  else G.turn = G.turn==='black'?'white':'black';
+}
+function gPlay(x,y){
+  if(G.over) return;
+  if(G.board[y][x]) return;
+  if(G.connected && G.turn!==G.myColor) return;
+  G.board[y][x]=G.myColor;
+  if(gCheckWin(x,y)){ G.winner=G.myColor; G.over=true; }
+  else G.turn = G.turn==='black'?'white':'black';
+  if(G.conn) G.conn.send({t:'move',x:x,y:y,c:G.board[y][x]});
+  render();
+}
+function gSetupConn(conn){
+  G.conn=conn; G.connected=true;
+  conn.on('data', function(d){
+    if(!d||!d.t) return;
+    if(d.t==='hello'){
+      conn.send({t:'init', board:G.board, turn:G.turn, color:'white'});
+    }else if(d.t==='init'){
+      G.board=d.board; G.turn=d.turn; G.myColor='white'; G.role='guest'; G.msg='对方已就位'; render();
+    }else if(d.t==='move'){
+      gApplyMove(d.x,d.y,d.c); render();
+    }else if(d.t==='rematch'){
+      gResetBoard(); render();
+    }else if(d.t==='surrender'){
+      G.winner=G.myColor; G.over=true; G.msg=(G.myColor==='black'?'黑':'白')+'棋获胜'; render();
+    }
+  });
+  conn.on('open', function(){
+    if(G.role==='guest') conn.send({t:'hello'});
+    G.msg='已连接'; render();
+  });
+}
+function gHost(){
+  if(typeof Peer==='undefined'){ G.msg='对战组件加载失败，请刷新或检查网络'; render(); return; }
+  gResetBoard();
+  G.role='host'; G.myColor='black'; G.connected=false; G.code=gGenCode(); G.msg='等待好友加入…';
+  try{ G.peer=new Peer('dailyhub-'+G.code); }catch(e){ G.msg='初始化失败：'+e.message; render(); return; }
+  G.peer.on('open', function(){ G.connected=true; render(); });
+  G.peer.on('connection', gSetupConn);
+  G.peer.on('error', function(err){ G.msg='连接错误：'+err.type; render(); });
+  render();
+}
+function gJoin(code){
+  if(typeof Peer==='undefined'){ G.msg='对战组件加载失败'; render(); return; }
+  gResetBoard();
+  G.role='guest'; G.myColor='white'; G.code=code.toUpperCase().trim(); G.connected=false; G.msg='正在连接…';
+  G.peer=new Peer();
+  G.peer.on('open', function(){
+    const c=G.peer.connect('dailyhub-'+G.code); gSetupConn(c);
+  });
+  G.peer.on('error', function(err){ G.msg='连接错误：'+err.type; render(); });
+  render();
+}
+function gLocal(){
+  gResetBoard(); G.role='local'; G.myColor='black'; G.connected=false; G.code=''; G.msg='本地双人同屏'; render();
+}
+function gRematch(){
+  gResetBoard(); if(G.conn) G.conn.send({t:'rematch'}); render();
+}
+function gSurrender(){
+  G.winner = G.myColor==='black'?'white':'black'; G.over=true;
+  if(G.conn) G.conn.send({t:'surrender'}); render();
+}
+function gLeave(){
+  if(G.peer) G.peer.destroy();
+  G.peer=null; G.conn=null;
+  gResetBoard(); G.role=''; G.myColor='black'; G.connected=false; G.code=''; G.msg=''; render();
+}
+function viewGomoku(){
+  const started = G.peer || G.role==='local';
+  if(!started){
+    return '<div class="panel" style="max-width:430px;margin:0 auto">' +
+      '<div class="ph" style="text-align:center">建房后把房间码发给朋友，对方输入码加入即可在线对战；也可以两人同屏本地玩。</div>' +
+      '<div class="g-actions"><button class="btn primary" id="gHost">⚫ 我建房（在线）</button></div>' +
+      '<div class="g-actions" style="margin-top:12px">' +
+        '<input class="g-input" id="gCodeInput" placeholder="房间码" maxlength="6">' +
+        '<button class="btn ghost" id="gJoin">加入房间</button>' +
+      '</div>' +
+      '<div class="g-actions" style="margin-top:12px"><button class="btn ghost" id="gLocal">本地双人同屏</button></div>' +
+      '<div class="g-note">在线对战走浏览器直连(P2P)，双方网络较严格时可能连不上；届时再上后端实时服务。</div>' +
+    '</div>';
+  }
+  let cells='';
+  for(let y=0;y<G.SIZE;y++) for(let x=0;x<G.SIZE;x++){
+    const c=G.board[y][x];
+    cells+='<div class="g-cell" data-x="'+x+'" data-y="'+y+'">'+(c?'<div class="stone '+(c==='black'?'b':'w')+'"></div>':'')+'</div>';
+  }
+  const roleTxt = G.role==='host'?'你执黑 · 先手':(G.role==='guest'?'你执白':(G.role==='local'?'本地双人':''));
+  const turnTxt = G.over ? ('🏆 '+(G.winner==='black'?'黑':'白')+'棋获胜') : ('轮到 '+(G.turn==='black'?'黑':'白')+'棋');
+  return '<div class="panel" style="max-width:460px;margin:0 auto">' +
+    '<div class="g-status">'+roleTxt+' · '+turnTxt+'</div>' +
+    (G.code?'<div class="g-code">'+esc(G.code)+'</div><div class="g-note">把房间码发给好友，对方在「加入房间」输入</div>':'') +
+    '<div class="g-board" id="gBoard">'+cells+'</div>' +
+    '<div class="g-actions">' +
+      '<button class="mini" id="gRematch">再来一局</button>' +
+      '<button class="mini" id="gSurrender">认输</button>' +
+      '<button class="mini" id="gLeave">离开</button>' +
+    '</div>' +
+    (G.msg?'<div class="g-note">'+esc(G.msg)+'</div>':'') +
+  '</div>';
+}
+
+function bindGomoku(){
+  const h=$('#gHost'); if(h) h.onclick=gHost;
+  const j=$('#gJoin'); if(j) j.onclick=function(){ const v=($('#gCodeInput').value||'').trim(); if(v) gJoin(v); };
+  const l=$('#gLocal'); if(l) l.onclick=gLocal;
+  document.querySelectorAll('#gBoard .g-cell').forEach(function(el){
+    el.onclick=function(){ gPlay(parseInt(el.dataset.x,10), parseInt(el.dataset.y,10)); };
+  });
+  const r=$('#gRematch'); if(r) r.onclick=gRematch;
+  const s=$('#gSurrender'); if(s) s.onclick=gSurrender;
+  const lv=$('#gLeave'); if(lv) lv.onclick=gLeave;
+}
+
 function scrollChat(){
   const c = $('#chat');
   if(c) setTimeout(function(){ c.scrollTop = c.scrollHeight; }, 30);
@@ -1204,10 +1407,20 @@ function scrollChat(){
 /* ---------- 13. 交互 ---------- */
 let bound = false;
 function bind(){
-  // 顶部 tab
+  // 顶部板块导航
+  document.querySelectorAll('#topNav button').forEach(function(b){
+    b.onclick = function(){ section = b.dataset.section; render(); };
+  });
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.onclick = function(){ section = b.dataset.go; render(); };
+  });
+
+  // 英语板块子 tab
   document.querySelectorAll('#tabs button').forEach(function(b){
     b.onclick = function(){ view = b.dataset.view; render(); };
   });
+
+  if(section === 'games') bindGomoku();
 
   if(view === 'practice'){
     document.querySelectorAll('[data-mode]').forEach(function(b){
